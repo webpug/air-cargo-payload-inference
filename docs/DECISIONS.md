@@ -27,6 +27,65 @@ whatever period adsb.lol covers it, plus US/EU departures for control lanes. Tie
 mainland origins depend on route-DB inference. A coverage-sampling ingest (1st & 15th of every
 month, 2024-01 → now) is running to map exactly when each airport becomes usable.
 
+**Update 2026-11-30: coverage-sampling result (issue #6).** 67 sample days (1st & 15th of
+each month, 2024-01-01 → 2026-10-15; adsb.lol never published 2025-06-01), 12,678 usable
+takeoffs. Chart: `figures/01_coverage_by_month.png` / `.html`; per airport-month numbers in
+`data/processed/qc/coverage_airport_month.csv`. "Usable" = passed every takeoff-segment check.
+Threshold N = 5 usable takeoffs/day. The event window is 2025-02 → 2025-11 (both de minimis dates ±3 months).
+
+| Airport | First month ≥ N | Months ≥ N since then | Median/day, event window | Median/day, last 6 months |
+|---|---|---|---|---|
+| PVG / CAN / SZX / CGO / CTU / TFU | never | 0 | 0 | 0 |
+| **HKG (VHHH)** | **2026-02** | 9/9 | **0** | 35.8 |
+| **ANC (PANC)** | 2024-06 | 26/29 | **96.5** | 89.0 |
+| LAX / JFK / ATL | 2024-05 / 2024-04 / 2024-07 | 26/30 / 31/31 / 27/28 | 30.2 / 19.8 / 12.0 | 30.5 / 19.8 / 12.0 |
+| ORD / DFW / ONT | 2025-06 / 2025-07 / 2024-02 | 15/17 / 14/16 / 21/33 | 7.8 / 3.0 / 6.5 | 12.2 / 13.5 / 24.8 |
+| MEM / CVG / SDF / MIA / LCK | 2024-01 / 2026-06 / 2026-05 / 2026-09 / never | 14/34 / 3/5 / 2/6 / 1/2 / 0 | 7.5 / 0 / 0 / 0 / 0 | 0.8 / 5.0 / 0.5 / 0 / 0 |
+| AMS (EHAM) | 2024-01 | 32/34 | 10.8 | 13.0 |
+| LUX / FRA / LEJ / LGG | 2025-03 / 2025-02 / 2025-07 / 2025-07 | 8/20 / 4/21 / 4/16 / 4/16 | 6.8 / 4.2 / 0.2 / 1.2 | 0 / 0.8 / 6.0 / 2.5 |
+| BKK (VTBS) | 2024-02 | 23/33 | 9.2 | 9.8 |
+| ICN (RKSI) | 2025-08 | 10/15 | 0.5 | 0.5 |
+| TPE / NRT / SIN | never | 0 | 0 | 0 |
+
+**Decision.** (1) Mainland China origins are not measurable from free data at any point in
+2024–2026: no ground rolls are seen. The zero-departures risk is a coverage gap, not a
+pipeline bug, and Tier 1 counts for these origins rest on route-DB / far-airborne inference.
+(2) HKG ground coverage starts in February 2026, after both de minimis events, so free data
+cannot give an HKG weight series for the event study. (3) ANC is usable from mid-2024 at about 90–100
+takeoffs/day and covers both events, so it stays the primary measurement. (4) Among controls,
+AMS, LAX, JFK and ATL are stable through the event window. The FedEx/UPS hubs (MEM, SDF, CVG) and
+LUX/FRA/LEJ/LGG are patchy. #8 covers the hub rejects. (5) For #1: ADS-B Exchange history only
+pays off if it gives ground coverage at HKG (and ideally PVG/CAN/SZX) for 2025. Check its
+free sample for those airports in a 2025 month before buying.
+
+**Update 2026-11-30: ADS-B Exchange free-sample check (issue #1).** ADSBx publishes free traces
+for the 1st of each month (samples.adsbexchange.com). For 2025-05-01 and 2025-08-01 we took
+every target-type hex in its `operations-ax-v2` file at our airports (~600 aircraft/day) and ran
+their `trace_full` files through the same ingest → identify → takeoffs → audit pipeline and
+thresholds. Usable takeoffs/day (departures seen / seen on the ground / usable):
+
+| Airport | adsb.lol 05-01 | ADSBx 05-01 | adsb.lol 08-01 | ADSBx 08-01 |
+|---|---|---|---|---|
+| **HKG (VHHH)** | 79 / 0 / **0** | 92 / 87 / **46** | 60 / 0 / **0** | 95 / 91 / **60** |
+| ANC (PANC) | 137 / 113 / 98 | 131 / 115 / 97 | 131 / 109 / 89 | 119 / 109 / 84 |
+| PVG / CAN / SZX | 0 usable | 0 usable | 0 usable | 0 usable |
+| SDF (KSDF) | 132 / 0 / 0 | 132 / 127 / 33 | – | – |
+| CVG (KCVG) | 47 / 3 / 0 | 46 / 44 / 26 | – | – |
+| MEM (KMEM) | 135 / 114 / 2 | 134 / 128 / 2 | – | – |
+
+**Decision.** (1) ADSBx history makes HKG measurable around both de minimis events; ANC agrees
+between sources, so the comparison is fair. (2) It does not help mainland China. Scope any ADSBx
+request to HKG 2024–2025, with SDF/CVG as optional extras. (3) SDF/CVG gaps are adsb.lol
+coverage. MEM is seen on the ground by both sources but almost every takeoff is rejected
+(mostly `few_roll_points`), so MEM is our reject rules (#8), not coverage.
+
+**Update 2026-11-30: untracked North American hubs.** Matching ANC freighter departures on the
+two ADSBx days to a North American landing within 10 h (106 of 216 matched; the rest land after
+the UTC day ends) put ~83% at tracked airports (ORD 41%, JFK 13%, MIA/DFW/MEM/SDF ~6% each).
+SEA and IND took ~3% each, YYZ/OAK/EWR/RFD ~2% each, GDL/YHM/HSV/GSP ~1%. **Decision:** add
+KIND, KSEA, KOAK, KEWR and KRFD to `airports.us_dest`; they are picked up by the next full ingest
+(#2). YYZ/YHM are left out unless a CANADA lane is wanted.
+
 ### F2. readsb `on_ground` cannot be used to detect liftoff
 The transponder switches from surface to airborne messages at ~90 kt (median `gs_switch` 89–96 kt
 for every type) on a speed rule, while the real liftoff is ~150–170 kt. Taking that switch as

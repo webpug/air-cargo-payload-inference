@@ -47,7 +47,8 @@ adsb:
 airports:
   treatment: [ZSPD, ZGGG, ZGSZ, VHHH, ZHCC, ZUUU, ZUTF]
   waypoint: [PANC]
-  us_dest: [KORD, KLAX, KCVG, KJFK, KDFW, KMIA, KATL, KSDF, KMEM, KLCK, KONT]
+  # KIND, KSEA, KOAK, KEWR, KRFD added 2026-11-30: ~12% of ANC freighter arrivals in the ADSBx sample went there.
+  us_dest: [KORD, KLAX, KCVG, KJFK, KDFW, KMIA, KATL, KSDF, KMEM, KLCK, KONT, KIND, KSEA, KOAK, KEWR, KRFD]
   control: [EDDP, ELLX, EHAM, EDDF, EBLG]
   other_asia: [RKSI, RCTP, RJAA, WSSS, VTBS]
   # Origin/destination assignment considers every airport of these OurAirports types.
